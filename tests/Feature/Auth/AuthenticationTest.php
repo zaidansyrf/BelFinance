@@ -46,12 +46,103 @@ class AuthenticationTest extends TestCase
     {
         $user = User::factory()->create();
 
-        $this->post('/login', [
+        $response = $this->from('/login')->post('/login', [
+            'name' => $user->name,
+            'password' => 'wrong-password',
+            'remember' => 'on',
+        ]);
+
+        $this->assertGuest();
+        $response->assertRedirect('/login')
+            ->assertSessionHasErrors('password')
+            ->assertSessionDoesntHaveErrors('name');
+
+        $page = $this->followRedirects($response);
+        $page->assertSee('id="password-error"', false)
+            ->assertSee('Password yang Anda masukkan salah.')
+            ->assertSee('value="'.$user->name.'"', false)
+            ->assertSee('value="wrong-password"', false)
+            ->assertSee('checked', false)
+            ->assertDontSee('id="name-error"', false);
+    }
+
+    public function test_users_can_not_authenticate_with_invalid_username(): void
+    {
+        $response = $this->from('/login')->post('/login', [
+            'name' => 'username-tidak-terdaftar',
+            'password' => 'rahasia-lama',
+        ]);
+
+        $this->assertGuest();
+        $response->assertRedirect('/login')
+            ->assertSessionHasErrors('name')
+            ->assertSessionDoesntHaveErrors('password');
+
+        $page = $this->followRedirects($response);
+        $page->assertSee('id="name-error"', false)
+            ->assertSee('Username tidak ditemukan atau tidak sesuai.')
+            ->assertSee('value="username-tidak-terdaftar"', false)
+            ->assertSee('value="rahasia-lama"', false)
+            ->assertDontSee('id="password-error"', false);
+    }
+
+    public function test_login_validates_empty_username_and_password_below_each_field(): void
+    {
+        $response = $this->from('/login')->post('/login', [
+            'name' => '',
+            'password' => '',
+        ]);
+
+        $this->assertGuest();
+        $response->assertRedirect('/login')
+            ->assertSessionHasErrors(['name', 'password']);
+
+        $page = $this->followRedirects($response);
+        $page->assertSee('id="name-error"', false)
+            ->assertSee('Username wajib diisi.')
+            ->assertSee('id="password-error"', false)
+            ->assertSee('Password wajib diisi.');
+    }
+
+    public function test_login_preserves_password_when_username_is_empty(): void
+    {
+        $response = $this->from('/login')->post('/login', [
+            'name' => '',
+            'password' => 'terisi-sebelumnya',
+        ]);
+
+        $this->assertGuest();
+        $response->assertRedirect('/login')
+            ->assertSessionHasErrors('name')
+            ->assertSessionDoesntHaveErrors('password');
+
+        $this->followRedirects($response)
+            ->assertSee('Username wajib diisi.')
+            ->assertSee('value="terisi-sebelumnya"', false);
+    }
+
+    public function test_login_is_rate_limited_after_five_failed_attempts(): void
+    {
+        $user = User::factory()->create(['name' => 'ratelimit-user-test']);
+
+        for ($i = 0; $i < 5; $i++) {
+            $this->from('/login')->post('/login', [
+                'name' => $user->name,
+                'password' => 'wrong-password',
+            ])->assertSessionHasErrors('password');
+        }
+
+        $response = $this->from('/login')->post('/login', [
             'name' => $user->name,
             'password' => 'wrong-password',
         ]);
 
         $this->assertGuest();
+        $response->assertRedirect('/login')
+            ->assertSessionHasErrors('name');
+
+        $this->followRedirects($response)
+            ->assertSee('Terlalu banyak percobaan login.');
     }
 
     public function test_logged_in_users_visiting_login_are_redirected_by_role(): void

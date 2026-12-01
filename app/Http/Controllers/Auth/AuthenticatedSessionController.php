@@ -42,7 +42,9 @@ class AuthenticatedSessionController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('login-belfinance')->withErrors(['name' => 'Role akun tidak dikenali.']);
+        return redirect()->route('login-belfinance')
+            ->withInput($request->except(['_token']))
+            ->withErrors(['name' => 'Role akun tidak dikenali.']);
     }
 
     /**

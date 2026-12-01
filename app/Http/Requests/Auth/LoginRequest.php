@@ -2,9 +2,12 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\Models\User;
 use Illuminate\Auth\Events\Lockout;
+use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -33,6 +36,29 @@ class LoginRequest extends FormRequest
     }
 
     /**
+     * Get custom validation messages for login fields.
+     *
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'name.required' => 'Username wajib diisi.',
+            'name.string' => 'Format username tidak valid.',
+            'password.required' => 'Password wajib diisi.',
+            'password.string' => 'Format password tidak valid.',
+        ];
+    }
+
+    /**
+     * Handle a failed validation attempt while preserving login form inputs.
+     */
+    protected function failedValidation(Validator $validator): void
+    {
+        throw $this->buildValidationException($validator);
+    }
+
+    /**
      * Attempt to authenticate the request's credentials.
      *
      * @throws \Illuminate\Validation\ValidationException
@@ -41,13 +67,25 @@ class LoginRequest extends FormRequest
     {
         $this->ensureIsNotRateLimited();
 
-        if (! Auth::attempt(['name' => $this->input('name'), 'password' => $this->input('password')], $this->boolean('remember'))) {
+        $user = User::where('name', $this->input('name'))->first();
+
+        if (! $user) {
             RateLimiter::hit($this->throttleKey());
 
-            throw ValidationException::withMessages([
-                'name' => trans('auth.failed'),
+            $this->throwWithPreservedInput([
+                'name' => 'Username tidak ditemukan atau tidak sesuai.',
             ]);
         }
+
+        if (! Hash::check($this->input('password'), $user->password)) {
+            RateLimiter::hit($this->throttleKey());
+
+            $this->throwWithPreservedInput([
+                'password' => 'Password yang Anda masukkan salah.',
+            ]);
+        }
+
+        Auth::login($user, $this->boolean('remember'));
 
         RateLimiter::clear($this->throttleKey());
     }
@@ -67,12 +105,39 @@ class LoginRequest extends FormRequest
 
         $seconds = RateLimiter::availableIn($this->throttleKey());
 
-        throw ValidationException::withMessages([
-            'name' => trans('auth.throttle', [
-                'seconds' => $seconds,
-                'minutes' => ceil($seconds / 60),
-            ]),
+        $this->throwWithPreservedInput([
+            'name' => "Terlalu banyak percobaan login. Silakan coba lagi dalam {$seconds} detik.",
         ]);
+    }
+
+    /**
+     * Throw a validation exception while keeping submitted login fields in old input.
+     *
+     * @param  array<string, string>  $messages
+     *
+     * @throws \Illuminate\Validation\ValidationException
+     */
+    private function throwWithPreservedInput(array $messages): never
+    {
+        $exception = ValidationException::withMessages($messages);
+
+        throw $this->buildValidationException($exception->validator);
+    }
+
+    /**
+     * Build a validation exception whose redirect flashes all login inputs except CSRF token.
+     */
+    private function buildValidationException(Validator $validator): ValidationException
+    {
+        $response = $this->expectsJson()
+            ? null
+            : redirect($this->getRedirectUrl())
+                ->withInput($this->except(['_token']))
+                ->withErrors($validator, $this->errorBag);
+
+        return (new ValidationException($validator, $response))
+            ->errorBag($this->errorBag)
+            ->redirectTo($this->getRedirectUrl());
     }
 
     /**
