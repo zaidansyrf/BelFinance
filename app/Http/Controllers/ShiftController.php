@@ -72,12 +72,13 @@ class ShiftController extends Controller
     /**
      * Riwayat shift semua kasir, untuk keuangan dan owner.
      */
-    public function index()
+    public function index(Request $request)
     {
         $shifts = Shift::with('user')
             ->withSum('incomes as total_penjualan', 'amount')
             ->latest('opened_at')
-            ->paginate(15);
+            ->paginate($this->resolvePerPage($request, 15))
+            ->withQueryString();
 
         return view('shift.index', compact('shifts'));
     }

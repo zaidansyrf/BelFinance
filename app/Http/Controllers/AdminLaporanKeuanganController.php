@@ -17,7 +17,7 @@ class AdminLaporanKeuanganController extends Controller
         $sort = $request->input('sort', 'desc');
 
         $laporan = $laporanService->query($tanggalAwal, $tanggalAkhir, null, $bulan, $tahun, $sort)
-            ->paginate(10)
+            ->paginate($this->resolvePerPage($request, 10))
             ->withQueryString();
 
         return view('laporan.laporan-index', compact('laporan', 'tanggalAwal', 'tanggalAkhir', 'bulan', 'tahun', 'sort'));

@@ -80,7 +80,7 @@ class PembayaranController extends Controller
             $query->orderBy('date', 'desc')->orderBy('id', 'desc');
         }
 
-        $pembayarans = $query->paginate(10)->withQueryString();
+        $pembayarans = $query->paginate($this->resolvePerPage($request, 10))->withQueryString();
         $sources = Source::all();
 
         return view('keuangan-pembayaran', compact('pembayarans', 'sources', 'search'));

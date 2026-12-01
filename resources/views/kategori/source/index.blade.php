@@ -78,7 +78,7 @@
                                         </tbody>
                                     </table>
                                 </div>
-                                @if ($sources->hasPages())
+                                @if ($sources->total() > 0)
                                     <div class="mt-4 pt-4 border-t border-gray-100">
                                         {{ $sources->links() }}
                                     </div>

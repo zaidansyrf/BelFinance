@@ -17,7 +17,7 @@ class OwnerLaporanKeuanganController extends Controller
         $sort = $request->input('sort', 'desc');
 
         $laporan = $laporanService->query($tanggalAwal, $tanggalAkhir, $type, $bulan, $tahun, $sort)
-            ->paginate(10)
+            ->paginate($this->resolvePerPage($request, 10))
             ->withQueryString();
 
         return view('owner-laporan-keuangan', compact('laporan', 'tanggalAwal', 'tanggalAkhir', 'type', 'bulan', 'tahun', 'sort'));

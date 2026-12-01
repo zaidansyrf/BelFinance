@@ -36,7 +36,7 @@ class ItemController extends Controller
                     ->orWhere('price', 'LIKE', "%{$search}%");
             })
             ->orderBy('code', 'asc')
-            ->paginate(10)
+            ->paginate($this->resolvePerPage($request, 10))
             ->withQueryString();
 
         $topItems = Item::orderByDesc('quantity')->take(5)->get();

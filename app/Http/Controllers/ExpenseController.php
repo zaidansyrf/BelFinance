@@ -67,7 +67,7 @@ class ExpenseController extends Controller
             $query->orderBy('date', 'desc')->orderBy('id', 'desc');
         }
 
-        $expenses = $query->paginate(10)->withQueryString();
+        $expenses = $query->paginate($this->resolvePerPage($request, 10))->withQueryString();
 
         $sources = Source::orderBy('name')->get();
         $bills = Bill::orderBy('name')->get();

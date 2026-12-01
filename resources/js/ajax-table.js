@@ -127,7 +127,23 @@ export function initAjaxTables() {
             }
         }
 
+        const currentParams = new URLSearchParams(window.location.search);
+        if (!params.has('per_page') && currentParams.has('per_page')) {
+            params.set('per_page', currentParams.get('per_page'));
+        }
+
         targetUrl.search = params.toString();
+        loadAjaxTable(targetUrl.toString(), true);
+    });
+
+    document.addEventListener('change', (e) => {
+        const select = e.target.closest('select[data-ajax-per-page]');
+        if (!select || !document.getElementById('tableContainer')) return;
+
+        const targetUrl = new URL(window.location.href);
+        targetUrl.searchParams.set('per_page', select.value);
+        targetUrl.searchParams.delete('page');
+
         loadAjaxTable(targetUrl.toString(), true);
     });
 

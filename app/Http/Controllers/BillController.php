@@ -9,10 +9,10 @@ use Illuminate\Support\Facades\DB;
 
 class BillController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         return view('kategori.bill.index', [
-            'Bills' => Bill::paginate(5)
+            'Bills' => Bill::paginate($this->resolvePerPage($request, 5))->withQueryString()
         ]);
     }
     public function store(Request $request)

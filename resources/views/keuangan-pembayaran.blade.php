@@ -200,7 +200,7 @@
                     </div>
 
                     {{-- Pagination --}}
-                    @if ($pembayarans->hasPages())
+                    @if ($pembayarans->total() > 0)
                         <div class="p-4 border-t border-gray-100 bg-slate-50/50">
                             {{ $pembayarans->links() }}
                         </div>

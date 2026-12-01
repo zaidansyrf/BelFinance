@@ -234,7 +234,7 @@
                     </div>
 
                     {{-- Pagination --}}
-                    @if ($expenses->hasPages())
+                    @if ($expenses->total() > 0)
                         <div class="p-4 border-t border-gray-100 bg-slate-50/50">
                             {{ $expenses->links() }}
                         </div>

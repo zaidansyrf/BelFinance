@@ -60,7 +60,7 @@
                                         </tbody>
                                     </table>
                                 </div>
-                                @if ($Bills->hasPages())
+                                @if ($Bills->total() > 0)
                                     <div class="mt-4 pt-4 border-t border-gray-100">
                                         {{ $Bills->links() }}
                                     </div>

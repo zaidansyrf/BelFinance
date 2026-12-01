@@ -19,11 +19,11 @@ protected $casts = [
     'is_online' => 'boolean',
     'default_commission_percent' => 'float',
 ];
-    public function index()
+    public function index(Request $request)
     {
         // $sources = Source::all();
         return view('kategori.source.index', [
-            'sources' => DB::table('sources')->paginate(5)
+            'sources' => DB::table('sources')->paginate($this->resolvePerPage($request, 5))->withQueryString()
         ]);
     }
 

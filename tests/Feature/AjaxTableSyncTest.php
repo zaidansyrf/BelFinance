@@ -102,4 +102,50 @@ class AjaxTableSyncTest extends TestCase
                 ->assertSee('data-ajax-form', false);
         }
     }
+
+    public function test_rows_per_page_selector_works_and_falls_back_safely_across_tables(): void
+    {
+        $source = Source::factory()->create(['name' => 'CASH']);
+        Income::factory()->count(12)->create([
+            'source_id' => $source->id,
+            'type' => 'payment',
+            'date' => '2026-10-15',
+        ]);
+        Bill::factory()->count(7)->create();
+
+        $keuangan = User::factory()->keuangan()->create();
+        $owner = User::factory()->owner()->create();
+
+        // 12 rows with per_page=25 fits in 1 page, yet per-page selector remains visible
+        $this->actingAs($keuangan)
+            ->get(route('laporan-keuangan', ['per_page' => 25]))
+            ->assertOk()
+            ->assertViewHas('laporan', fn ($laporan) => $laporan->perPage() === 25 && $laporan->count() === 12)
+            ->assertSee('data-ajax-per-page', false)
+            ->assertSee('<option value="25" selected>', false);
+
+        // per_page=5 splits 12 rows into 3 pages on Laba Rugi and preserves query string
+        $this->actingAs($owner)
+            ->get(route('laporan-owner', ['per_page' => 5]))
+            ->assertOk()
+            ->assertViewHas('laporan', fn ($laporan) => $laporan->perPage() === 5 && $laporan->lastPage() === 3)
+            ->assertSee('per_page=5', false);
+
+        // Invalid per_page falls back safely to default (10 for pembayaran, 5 for bills)
+        $this->actingAs($keuangan)
+            ->get(route('pembayaran.index', ['per_page' => 9999]))
+            ->assertOk()
+            ->assertViewHas('pembayarans', fn ($p) => $p->perPage() === 10);
+
+        $this->actingAs($keuangan)
+            ->get(route('sumber-keluar.index', ['per_page' => 0]))
+            ->assertOk()
+            ->assertViewHas('Bills', fn ($b) => $b->perPage() === 5);
+
+        $this->actingAs($keuangan)
+            ->get(route('sumber-keluar.index', ['per_page' => 10]))
+            ->assertOk()
+            ->assertViewHas('Bills', fn ($b) => $b->perPage() === 10 && $b->count() === 7)
+            ->assertSee('data-ajax-per-page', false);
+    }
 }

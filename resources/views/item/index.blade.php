@@ -121,7 +121,7 @@
                                         </tbody>
                                     </table>
                                 </div>
-                                @if ($items->hasPages())
+                                @if ($items->total() > 0)
                                     <div class="mt-4 pt-4 border-t border-gray-100">
                                         {{ $items->links() }}
                                     </div>

@@ -91,7 +91,7 @@ class UangMasukController extends Controller
             $query->orderBy('date', 'desc')->orderBy('id', 'desc');
         }
 
-        $income = $query->paginate(10)->withQueryString();
+        $income = $query->paginate($this->resolvePerPage($request, 10))->withQueryString();
         $sources = Source::all();
 
         return view('keuangan-uang-masuk', compact('income', 'sources', 'search'));

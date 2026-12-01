@@ -390,7 +390,7 @@
             </div>
 
             {{-- Pagination Bar --}}
-            @if ($laporan->hasPages())
+            @if ($laporan->total() > 0)
                 <div class="p-4 sm:p-5 border-t border-gray-100 bg-slate-50/50">
                     {{ $laporan->appends(request()->except('page'))->links() }}
                 </div>
