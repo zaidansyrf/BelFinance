@@ -34,7 +34,8 @@
 
             {{-- Tombol Export PDF --}}
             <div class="flex items-center gap-2">
-                <a href="{{ route('laporan.export-pdf', request()->query()) }}"
+                <a id="exportPdfBtn" data-ajax-sync="exportPdfBtn"
+                    href="{{ route('laporan.export-pdf', request()->query()) }}"
                     class="inline-flex items-center gap-2 px-4 py-2.5 bg-[#2B7A78] hover:bg-[#205C5D] text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm hover:shadow transition">
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -46,8 +47,8 @@
         </div>
 
         {{-- 2. Card Filter Periode Transaksi & Tipe --}}
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/60 p-5 sm:p-6">
-            <form method="GET" action="{{ url()->current() }}">
+        <div id="filterCard" data-ajax-sync="filterCard" class="bg-white rounded-2xl shadow-sm border border-slate-200/60 p-5 sm:p-6">
+            <form method="GET" action="{{ url()->current() }}" data-ajax-form>
                 @if ($currentType)
                     <input type="hidden" name="type" value="{{ $currentType }}">
                 @endif
@@ -61,28 +62,28 @@
                     {{-- Preset Filter Cepat & Dropdown Bulan/Tahun/Sort --}}
                     <div class="flex flex-wrap items-center gap-1.5">
                         <span class="text-xs font-semibold text-gray-500 mr-1">Periode:</span>
-                        <a href="{{ route('laporan-owner', request()->only('type')) }}"
+                        <a href="{{ route('laporan-owner', request()->only('type')) }}" data-ajax-link
                             class="px-2.5 py-1 text-xs font-medium rounded-lg transition {{ (!request('tanggal_awal') && !request('tanggal_akhir') && !request('bulan') && !request('tahun')) ? 'bg-[#2B7A78] text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
                             Semua
                         </a>
-                        <a href="{{ route('laporan-owner', array_merge(request()->except(['page', 'tanggal_awal', 'tanggal_akhir', 'bulan', 'tahun']), ['tanggal_awal' => $hariIni, 'tanggal_akhir' => $hariIni])) }}"
+                        <a href="{{ route('laporan-owner', array_merge(request()->except(['page', 'tanggal_awal', 'tanggal_akhir', 'bulan', 'tahun']), ['tanggal_awal' => $hariIni, 'tanggal_akhir' => $hariIni])) }}" data-ajax-link
                             class="px-2.5 py-1 text-xs font-medium rounded-lg transition {{ ($awal === $hariIni && $akhir === $hariIni) ? 'bg-[#2B7A78] text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
                             Hari Ini
                         </a>
-                        <a href="{{ route('laporan-owner', array_merge(request()->except(['page', 'tanggal_awal', 'tanggal_akhir', 'bulan', 'tahun']), ['tanggal_awal' => $tujuhHariLalu, 'tanggal_akhir' => $hariIni])) }}"
+                        <a href="{{ route('laporan-owner', array_merge(request()->except(['page', 'tanggal_awal', 'tanggal_akhir', 'bulan', 'tahun']), ['tanggal_awal' => $tujuhHariLalu, 'tanggal_akhir' => $hariIni])) }}" data-ajax-link
                             class="px-2.5 py-1 text-xs font-medium rounded-lg transition {{ ($awal === $tujuhHariLalu && $akhir === $hariIni) ? 'bg-[#2B7A78] text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
                             7 Hari Terakhir
                         </a>
-                        <a href="{{ route('laporan-owner', array_merge(request()->except(['page', 'tanggal_awal', 'tanggal_akhir', 'bulan', 'tahun']), ['tanggal_awal' => $awalBulanIni, 'tanggal_akhir' => $hariIni])) }}"
+                        <a href="{{ route('laporan-owner', array_merge(request()->except(['page', 'tanggal_awal', 'tanggal_akhir', 'bulan', 'tahun']), ['tanggal_awal' => $awalBulanIni, 'tanggal_akhir' => $hariIni])) }}" data-ajax-link
                             class="px-2.5 py-1 text-xs font-medium rounded-lg transition {{ ($awal === $awalBulanIni && $akhir === $hariIni) ? 'bg-[#2B7A78] text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
                             Bulan Ini
                         </a>
-                        <a href="{{ route('laporan-owner', array_merge(request()->except(['page', 'tanggal_awal', 'tanggal_akhir', 'bulan', 'tahun']), ['tanggal_awal' => $awalTahunIni, 'tanggal_akhir' => $hariIni])) }}"
+                        <a href="{{ route('laporan-owner', array_merge(request()->except(['page', 'tanggal_awal', 'tanggal_akhir', 'bulan', 'tahun']), ['tanggal_awal' => $awalTahunIni, 'tanggal_akhir' => $hariIni])) }}" data-ajax-link
                             class="px-2.5 py-1 text-xs font-medium rounded-lg transition {{ ($awal === $awalTahunIni && $akhir === $hariIni) ? 'bg-[#2B7A78] text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
                             Tahun Ini
                         </a>
                         @if ($awal || $akhir || request('bulan') || request('tahun') || (request('sort') && request('sort') !== 'desc') || $currentType)
-                            <a href="{{ route('laporan-owner') }}"
+                            <a href="{{ route('laporan-owner') }}" data-ajax-link
                                 class="px-2.5 py-1 text-xs font-medium rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100 transition">
                                 Reset Semua
                             </a>
@@ -92,15 +93,15 @@
 
                 {{-- Filter Tabs Jenis Transaksi (Semua, Pemasukan, Pengeluaran) --}}
                 <div class="flex items-center gap-2 mb-4 bg-slate-100 p-1 rounded-xl w-fit">
-                    <a href="{{ route('laporan-owner', array_merge(request()->except('type'), ['page' => 1])) }}"
+                    <a href="{{ route('laporan-owner', array_merge(request()->except('type'), ['page' => 1])) }}" data-ajax-link
                         class="px-3 py-1.5 rounded-lg text-xs font-semibold transition {{ empty($currentType) ? 'bg-white text-[#2B7A78] shadow-sm' : 'text-gray-600 hover:text-gray-900' }}">
                         Semua Transaksi
                     </a>
-                    <a href="{{ route('laporan-owner', array_merge(request()->except('type'), ['type' => 'pemasukan', 'page' => 1])) }}"
+                    <a href="{{ route('laporan-owner', array_merge(request()->except('type'), ['type' => 'pemasukan', 'page' => 1])) }}" data-ajax-link
                         class="px-3 py-1.5 rounded-lg text-xs font-semibold transition {{ $currentType === 'pemasukan' ? 'bg-white text-emerald-700 shadow-sm' : 'text-gray-600 hover:text-gray-900' }}">
                         Hanya Pemasukan
                     </a>
-                    <a href="{{ route('laporan-owner', array_merge(request()->except('type'), ['type' => 'pengeluaran', 'page' => 1])) }}"
+                    <a href="{{ route('laporan-owner', array_merge(request()->except('type'), ['type' => 'pengeluaran', 'page' => 1])) }}" data-ajax-link
                         class="px-3 py-1.5 rounded-lg text-xs font-semibold transition {{ $currentType === 'pengeluaran' ? 'bg-white text-rose-600 shadow-sm' : 'text-gray-600 hover:text-gray-900' }}">
                         Hanya Pengeluaran
                     </a>
@@ -147,7 +148,7 @@
                         </button>
 
                         @if(request('tanggal_awal') || request('tanggal_akhir') || request('bulan') || request('tahun') || (request('sort') && request('sort') !== 'desc') || $currentType)
-                            <a href="{{ route('laporan-owner', request()->only('type')) }}"
+                            <a href="{{ route('laporan-owner', request()->only('type')) }}" data-ajax-link
                                 title="Reset Filter"
                                 class="inline-flex justify-center items-center px-3 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold rounded-xl transition">
                                 ✕
@@ -159,7 +160,7 @@
         </div>
 
         {{-- 3. Ringkasan Mini Finansial (Halaman Ini) --}}
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div id="summaryCards" data-ajax-sync="summaryCards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {{-- Total Pemasukan --}}
             <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-emerald-100/80 bg-gradient-to-br from-white via-white to-emerald-50/40">
                 <div class="flex items-center justify-between">
@@ -218,7 +219,7 @@
         </div>
 
         {{-- 4. Tabel Rincian Transaksi --}}
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/60 overflow-hidden">
+        <div id="tableContainer" data-ajax-sync="tableContainer" class="bg-white rounded-2xl shadow-sm border border-slate-200/60 overflow-hidden">
             {{-- Header Tabel & Status Filter --}}
             <div class="p-5 sm:p-6 border-b border-gray-100 flex flex-col md:flex-row md:items-center justify-between gap-3">
                 <div class="flex flex-wrap items-center gap-2.5">
@@ -375,7 +376,7 @@
                                             Tidak ditemukan transaksi yang cocok pada filter periode atau jenis yang dipilih.
                                         </p>
                                         @if(request('tanggal_awal') || request('tanggal_akhir') || request('type'))
-                                            <a href="{{ route('laporan-owner') }}"
+                                            <a href="{{ route('laporan-owner') }}" data-ajax-link
                                                 class="mt-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
                                                 Reset Semua Filter
                                             </a>

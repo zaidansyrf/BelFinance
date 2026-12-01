@@ -18,7 +18,7 @@
                             class="bg-[#2B7A78] text-white font-semibold py-2 px-4 rounded-lg hover:bg-[#205C5D]">
                             + <span class="hidden sm:inline">Tambah</span>
                         </button>
-                        <div class="card text-primary-content bg-white mt-4 mb-8 w-full shadow-sm rounded-2xl">
+                        <div id="tableContainer" data-ajax-sync="tableContainer" class="card text-primary-content bg-white mt-4 mb-8 w-full shadow-sm rounded-2xl">
                             <div class="card-body">
                                 <!-- <h2 class="card-title text-black">Tabel Sumber masuk</h2> -->
                                 <div class="overflow-x-auto">
@@ -33,7 +33,7 @@
                                         <tbody>
                                             @foreach ($sources as $source)
                                                 <tr>
-                                                    <th class="py-2 px-4 border-b text-black">{{ $loop->iteration }}
+                                                    <th class="py-2 px-4 border-b text-black">{{ ($sources->currentPage() - 1) * $sources->perPage() + $loop->iteration }}
                                                     </th>
                                                     <td class="py-2 px-4 border-b text-black">
                                                         <div class="flex flex-wrap items-center gap-2">
@@ -77,8 +77,12 @@
                                             @endif
                                         </tbody>
                                     </table>
-                                    {{ $sources->links() }}
                                 </div>
+                                @if ($sources->hasPages())
+                                    <div class="mt-4 pt-4 border-t border-gray-100">
+                                        {{ $sources->links() }}
+                                    </div>
+                                @endif
                             </div>
                         </div>
                     </div>

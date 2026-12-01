@@ -27,29 +27,29 @@
             </div>
 
             {{-- Container Filter & Search --}}
-            <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5">
-                <form method="GET" action="{{ route('pembayaran.index') }}" class="space-y-4">
+            <div id="filterCard" data-ajax-sync="filterCard" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5">
+                <form method="GET" action="{{ route('pembayaran.index') }}" data-ajax-form class="space-y-4">
                     {{-- Row 1: Preset Filter Cepat & Search Box --}}
                     <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-gray-100">
                         <div class="flex flex-wrap items-center gap-1.5">
                             <span class="text-xs font-semibold text-gray-500 mr-1">Periode:</span>
-                            <a href="{{ route('pembayaran.index') }}"
+                            <a href="{{ route('pembayaran.index') }}" data-ajax-link
                                 class="px-3 py-1.5 text-xs font-medium rounded-lg transition {{ (!request('tanggal_awal') && !request('tanggal_akhir') && !request('bulan') && !request('tahun')) ? 'bg-[#2B7A78] text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
                                 Semua
                             </a>
-                            <a href="{{ route('pembayaran.index', array_merge(request()->except(['page', 'tanggal_awal', 'tanggal_akhir', 'bulan', 'tahun']), ['tanggal_awal' => $hariIniStr, 'tanggal_akhir' => $hariIniStr])) }}"
+                            <a href="{{ route('pembayaran.index', array_merge(request()->except(['page', 'tanggal_awal', 'tanggal_akhir', 'bulan', 'tahun']), ['tanggal_awal' => $hariIniStr, 'tanggal_akhir' => $hariIniStr])) }}" data-ajax-link
                                 class="px-3 py-1.5 text-xs font-medium rounded-lg transition {{ (request('tanggal_awal') === $hariIniStr && request('tanggal_akhir') === $hariIniStr) ? 'bg-[#2B7A78] text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
                                 Hari Ini
                             </a>
-                            <a href="{{ route('pembayaran.index', array_merge(request()->except(['page', 'tanggal_awal', 'tanggal_akhir', 'bulan', 'tahun']), ['tanggal_awal' => $tujuhHariLaluStr, 'tanggal_akhir' => $hariIniStr])) }}"
+                            <a href="{{ route('pembayaran.index', array_merge(request()->except(['page', 'tanggal_awal', 'tanggal_akhir', 'bulan', 'tahun']), ['tanggal_awal' => $tujuhHariLaluStr, 'tanggal_akhir' => $hariIniStr])) }}" data-ajax-link
                                 class="px-3 py-1.5 text-xs font-medium rounded-lg transition {{ (request('tanggal_awal') === $tujuhHariLaluStr && request('tanggal_akhir') === $hariIniStr) ? 'bg-[#2B7A78] text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
                                 7 Hari Terakhir
                             </a>
-                            <a href="{{ route('pembayaran.index', array_merge(request()->except(['page', 'tanggal_awal', 'tanggal_akhir', 'bulan', 'tahun']), ['tanggal_awal' => $awalBulanIniStr, 'tanggal_akhir' => $hariIniStr])) }}"
+                            <a href="{{ route('pembayaran.index', array_merge(request()->except(['page', 'tanggal_awal', 'tanggal_akhir', 'bulan', 'tahun']), ['tanggal_awal' => $awalBulanIniStr, 'tanggal_akhir' => $hariIniStr])) }}" data-ajax-link
                                 class="px-3 py-1.5 text-xs font-medium rounded-lg transition {{ (request('tanggal_awal') === $awalBulanIniStr && request('tanggal_akhir') === $hariIniStr) ? 'bg-[#2B7A78] text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
                                 Bulan Ini
                             </a>
-                            <a href="{{ route('pembayaran.index', array_merge(request()->except(['page', 'tanggal_awal', 'tanggal_akhir', 'bulan', 'tahun']), ['tanggal_awal' => $awalTahunIniStr, 'tanggal_akhir' => $hariIniStr])) }}"
+                            <a href="{{ route('pembayaran.index', array_merge(request()->except(['page', 'tanggal_awal', 'tanggal_akhir', 'bulan', 'tahun']), ['tanggal_awal' => $awalTahunIniStr, 'tanggal_akhir' => $hariIniStr])) }}" data-ajax-link
                                 class="px-3 py-1.5 text-xs font-medium rounded-lg transition {{ (request('tanggal_awal') === $awalTahunIniStr && request('tanggal_akhir') === $hariIniStr) ? 'bg-[#2B7A78] text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
                                 Tahun Ini
                             </a>
@@ -66,7 +66,7 @@
                                 placeholder="Cari nama, sumber..."
                                 class="w-full pl-10 pr-9 py-2 text-xs sm:text-sm border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#2B7A78] focus:border-[#2B7A78] transition text-gray-800">
                             @if(request('search'))
-                                <a href="{{ route('pembayaran.index', request()->except('search')) }}"
+                                <a href="{{ route('pembayaran.index', request()->except('search')) }}" data-ajax-link
                                     class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-rose-500" title="Hapus kata kunci">
                                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
@@ -105,7 +105,7 @@
                                 Filter
                             </button>
                             @if(request()->hasAny(['search', 'source_id', 'tanggal_awal', 'tanggal_akhir', 'bulan', 'tahun', 'sort']))
-                                <a href="{{ route('pembayaran.index') }}"
+                                <a href="{{ route('pembayaran.index') }}" data-ajax-link
                                     class="mt-5 px-3 py-2 bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold rounded-xl transition shrink-0">
                                     Reset
                                 </a>
@@ -116,7 +116,7 @@
             </div>
 
             {{-- Tabel Pembayaran --}}
-            <div id="tableContainer" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+            <div id="tableContainer" data-ajax-sync="tableContainer" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
                <div class="card-body">  
                     <div class="overflow-x-auto">
                         <table class="w-full text-left text-sm">
@@ -231,57 +231,5 @@
                 confirmButtonText: 'OK'
             });
         @endif
-
-        function initAjaxPagination() {
-            const container = document.getElementById('tableContainer');
-            if (!container) return;
-
-            container.addEventListener('click', function(e) {
-                const link = e.target.closest('a');
-                if (link && link.href && (link.closest('nav') || link.closest('.pagination') || link.href.includes('page='))) {
-                    e.preventDefault();
-                    loadTablePage(link.href);
-                }
-            });
-
-            window.addEventListener('popstate', function() {
-                loadTablePage(window.location.href, false);
-            });
-        }
-
-        function loadTablePage(url, pushState = true) {
-            const container = document.getElementById('tableContainer');
-            if (!container) return;
-
-            container.style.opacity = '0.5';
-            container.style.pointerEvents = 'none';
-
-            fetch(url, {
-                headers: { 'X-Requested-With': 'XMLHttpRequest' }
-            })
-            .then(res => res.text())
-            .then(html => {
-                const parser = new DOMParser();
-                const doc = parser.parseFromString(html, 'text/html');
-                const newContainer = doc.getElementById('tableContainer');
-                if (newContainer) {
-                    container.innerHTML = newContainer.innerHTML;
-                    if (pushState) {
-                        window.history.pushState({}, '', url);
-                    }
-                } else {
-                    window.location.href = url;
-                }
-            })
-            .catch(() => {
-                window.location.href = url;
-            })
-            .finally(() => {
-                container.style.opacity = '1';
-                container.style.pointerEvents = 'auto';
-            });
-        }
-
-        document.addEventListener('DOMContentLoaded', initAjaxPagination);
     </script>
 </x-app-layout>

@@ -1,4 +1,4 @@
-<div class="max-w-6xl mx-auto">
+<div id="tableContainer" data-ajax-sync="tableContainer" class="max-w-6xl mx-auto">
     <h1 class="text-xl font-semibold text-[#2B7A78] mb-4">Riwayat Shift Kasir</h1>
 
     <div class="bg-white rounded-xl shadow overflow-x-auto">

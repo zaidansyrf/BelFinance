@@ -22,8 +22,8 @@
                                 </button>
                             </div>
                             {{-- search --}}
-                            <div class="w-full sm:w-72 md:w-80">
-                                <form action="{{ route('menu.search') }}" method="GET">
+                            <div id="filterCard" data-ajax-sync="filterCard" class="w-full sm:w-72 md:w-80">
+                                <form action="{{ route('menu.search') }}" method="GET" data-ajax-form>
                                     <div class="relative w-full">
                                         <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">
                                             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -34,7 +34,7 @@
                                             placeholder="Cari kode, nama, dan harga menu"
                                             class="w-full pl-10 pr-9 py-2 text-xs sm:text-sm bg-white border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#2B7A78] focus:border-[#2B7A78] transition text-gray-800 shadow-sm">
                                         @if (request('search'))
-                                            <a href="{{ route('menu.search', request()->except('search')) }}"
+                                            <a href="{{ route('menu.search', request()->except('search')) }}" data-ajax-link
                                                 class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-rose-500" title="Hapus kata kunci">
                                                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
@@ -45,7 +45,7 @@
                                 </form>
                             </div>
                         </div>
-                        <div id="tableContainer" class="py-2 px-4 card text-primary-content bg-white mt-4 mb-8 w-full shadow-sm rounded-2xl">
+                        <div id="tableContainer" data-ajax-sync="tableContainer" class="py-2 px-4 card text-primary-content bg-white mt-4 mb-8 w-full shadow-sm rounded-2xl">
                             <div class="card-body">
                                 <!-- <h2 class="card-title text-black">Tabel Menu</h2> -->
                                 <div class="overflow-x-auto">
@@ -121,7 +121,11 @@
                                         </tbody>
                                     </table>
                                 </div>
-                                {{ $items->links() }}
+                                @if ($items->hasPages())
+                                    <div class="mt-4 pt-4 border-t border-gray-100">
+                                        {{ $items->links() }}
+                                    </div>
+                                @endif
                             </div>
                         </div>
                     </div>
@@ -357,57 +361,5 @@
                 dropdownPemasukkanMenu.classList.add("hidden");
             }
         });
-
-        function initAjaxPagination() {
-            const container = document.getElementById('tableContainer');
-            if (!container) return;
-
-            container.addEventListener('click', function(e) {
-                const link = e.target.closest('a');
-                if (link && link.href && (link.closest('nav') || link.closest('.pagination') || link.href.includes('page='))) {
-                    e.preventDefault();
-                    loadTablePage(link.href);
-                }
-            });
-
-            window.addEventListener('popstate', function() {
-                loadTablePage(window.location.href, false);
-            });
-        }
-
-        function loadTablePage(url, pushState = true) {
-            const container = document.getElementById('tableContainer');
-            if (!container) return;
-
-            container.style.opacity = '0.5';
-            container.style.pointerEvents = 'none';
-
-            fetch(url, {
-                headers: { 'X-Requested-With': 'XMLHttpRequest' }
-            })
-            .then(res => res.text())
-            .then(html => {
-                const parser = new DOMParser();
-                const doc = parser.parseFromString(html, 'text/html');
-                const newContainer = doc.getElementById('tableContainer');
-                if (newContainer) {
-                    container.innerHTML = newContainer.innerHTML;
-                    if (pushState) {
-                        window.history.pushState({}, '', url);
-                    }
-                } else {
-                    window.location.href = url;
-                }
-            })
-            .catch(() => {
-                window.location.href = url;
-            })
-            .finally(() => {
-                container.style.opacity = '1';
-                container.style.pointerEvents = 'auto';
-            });
-        }
-
-        document.addEventListener('DOMContentLoaded', initAjaxPagination);
     </script>
 </x-app-layout>
